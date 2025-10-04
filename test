@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub de Documents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 80px;
+        }
+
+        .access-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30, 58, 95, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #8b7355;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .access-panel-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .access-panel-title {
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .mode-btn.active {
+            background: #8b7355;
+            color: white;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .visibility-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .visibility-control:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .visibility-control input[type="checkbox"] {
+            display: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+        }
+
+        .legend-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        .legend-icon.public {
+            background: #27ae60;
+        }
+
+        .legend-icon.private {
+            background: #f39c12;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #95a5a6;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.active {
+            background: #27ae60;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            border-bottom: 4px solid #8b7355;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .header .classification {
+            display: inline-block;
+            background: #8b7355;
+            padding: 8px 20px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .access-controls {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .access-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .access-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .access-btn.active {
+            background: #27ae60;
+            border-color: #27ae60;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .doc-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .doc-card.editor-only {
+            border: 3px dashed #f39c12;
+            opacity: 0.85;
+        }
+
+        .doc-card.editor-only::before {
+            content: "🔒 ÉDITEURS UNIQUEMENT";
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f39c12;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: bold;
+            z-index: 5;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .visibility-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid #2c5282;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .visibility-toggle:hover {
+            background: #2c5282;
+            transform: scale(1.1);
+        }
+
+        .visibility-toggle.public {
+            background: rgba(39, 174, 96, 0.9);
+            border-color: #27ae60;
+        }
+
+        .visibility-toggle.private {
+            background: rgba(243, 156, 18, 0.9);
+            border-color: #f39c12;
+        }
+
+        .doc-header {
+            background: linear-gradient(135deg, #2c5282 0%, #1e3a5f 100%);
+            color: white;
+            padding: 25px;
+            border-bottom: 4px solid #8b7355;
+        }
+
+        .doc-header h2 {
+            font-size: 1.5em;
+        }
+
+        .doc-body {
+            padding: 25px;
+        }
+
+        .doc-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .doc-meta {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .doc-meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .doc-meta-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .doc-meta-value {
+            font-weight: bold;
+            color: #2c5282;
+        }
+
+        .doc-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .doc-actions .btn {
+            flex: none;
+        }
+
+        .doc-actions .btn-primary {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #2c5282;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3a5f;
+        }
+
+        .btn-secondary {
+            background: #8b7355;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #6d5a42;
+        }
+
+        .add-doc-card {
+            background: linear-gradient(135deg, #8b7355 0%, #6d5a42 100%);
+            border: 3px dashed rgba(255,255,255,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-doc-card.hidden {
+            display: none;
+        }
+
+        .add-doc-card:hover {
+            border-color: white;
+            transform: translateY(-5px);
+        }
+
+        .add-doc-card .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .add-doc-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #2c5282;
+            font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c5282;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c5282;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d5f4e6;
+            color: #186a3b;
+        }
+
+        .status-draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 120px;
+            }
+
+            .access-panel {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .access-panel-left {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .mode-toggle {
+                width: 100%;
+            }
+
+            .mode-btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Panneau de contrôle d'accès fixe -->
+    <div class="access-panel">
+        <div class="access-panel-left">
+            <div class="access-panel-title">
+                <span>🔐</span>
+                <span>CONTRÔLE D'ACCÈS</span>
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="readerBtnTop" onclick="setAccessMode('reader')">
+                    <span>👁️</span>
+                    <span>Lecture</span>
+                </button>
+                <button class="mode-btn" id="editorBtnTop" onclick="setAccessMode('editor')">
+                    <span>✏️</span>
+                    <span>Édition</span>
+                </button>
+            </div>
+        </div>
+        <div class="status-indicator">
+            <div style="display: flex; gap: 15px;" id="visibilityLegend">
+                <div class="legend-item">
+                    <div class="legend-icon public">🌍</div>
+                    <span>Public</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon private">🔒</div>
+                    <span>Éditeurs</span>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Mode Lecture</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>📋 CENTRE DE DOCUMENTATION</h1>
+        <p>Manuels de Formation et Procédures Opérationnelles</p>
+        <div class="classification">DOCUMENTATION INTERNE</div>
+    </div>
+
+    <div class="container">
+        <div class="documents-grid" id="documentsGrid">
+            <!-- Bouton Ajouter -->
+            <div class="doc-card add-doc-card" onclick="openModal()">
+                <div class="icon">➕</div>
+                <h3>Ajouter un Document</h3>
+                <p>Créer un nouveau manuel ou procédure</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ajout Document -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">📄 Nouveau Document</h2>
+            </div>
+            <form id="docForm">
+                <input type="hidden" id="editDocId" value="">
+                <div class="form-group">
+                    <label>Visibilité</label>
+                    <select id="docVisibility" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 1em;">
+                        <option value="public">🌍 Public - Visible par tous (lecteurs + éditeurs)</option>
+                        <option value="private">🔒 Privé - Visible uniquement par les éditeurs</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type de document</label>
+                    <select id="docType" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 1em;">
+                        <option value="manuel">📖 Manuel de Formation</option>
+                        <option value="procedure">📋 Procédure Opérationnelle</option>
+                        <option value="directive">📄 Directive</option>
+                        <option value="guide">📚 Guide Tactique</option>
+                        <option value="memento">📝 Mémento</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Titre du document</label>
+                    <input type="text" id="docTitle" placeholder="Ex: Manuel Chef de Groupe" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="docDesc" placeholder="Brève description du document..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Lien Google Docs (optionnel)</label>
+                    <input type="url" id="docLink" placeholder="https://docs.google.com/...">
+                </div>
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select id="docStatus" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 1em;">
+                        <option value="draft">Brouillon</option>
+                        <option value="active">Actif</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="flex: 2;">Créer le Document</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuration des accès
+        const EDITOR_PASSWORD = "Tomdove6969"; // ⚠️ Mot de passe pour le mode édition
+        let currentMode = 'reader';
+
+        const documents = {
+            'chef-equipe': {
+                title: 'Manuel Chef d\'Équipe',
+                ref: 'MAN-CDE-01',
+                link: '#'
+            }
+        };
+
+        // Initialiser en mode lecture
+        window.onload = function() {
+            setAccessMode('reader');
+        };
+
+        function setAccessMode(mode) {
+            if (mode === 'editor') {
+                const password = prompt('🔐 Mot de passe administrateur requis :');
+                if (password !== EDITOR_PASSWORD) {
+                    alert('❌ Mot de passe incorrect !');
+                    return;
+                }
+            }
+
+            currentMode = mode;
+            const addButton = document.querySelector('.add-doc-card');
+            const readerBtnTop = document.getElementById('readerBtnTop');
+            const editorBtnTop = document.getElementById('editorBtnTop');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            if (mode === 'reader') {
+                addButton.classList.add('hidden');
+                readerBtnTop.classList.add('active');
+                editorBtnTop.classList.remove('active');
+                statusDot.classList.remove('active');
+                statusText.textContent = 'Mode Lecture';
+            } else {
+                addButton.classList.remove('hidden');
+                readerBtnTop.classList.remove('active');
+                editorBtnTop.classList.add('active');
+                statusDot.classList.add('active');
+                statusText.textContent = 'Mode Édition - Accès Complet';
+            }
+            
+            updateDocumentsVisibility();
+            updateEditButtons();
+        }
+
+        function openModal() {
+            if (currentMode !== 'editor') {
+                alert('⚠️ Vous devez être en mode édition pour ajouter des documents.');
+                return;
+            }
+            document.getElementById('modalTitle').textContent = '📄 Nouveau Document';
+            document.getElementById('submitBtn').textContent = 'Créer le Document';
+            document.getElementById('editDocId').value = '';
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('docForm').reset();
+            document.getElementById('editDocId').value = '';
+        }
+
+        function editDocument(docId) {
+            if (currentMode !== 'editor') {
+                alert('⚠️ Vous devez être en mode édition pour modifier un document.');
+                return;
+            }
+            
+            const card = document.getElementById(docId);
+            const title = card.querySelector('h2').textContent.split(' ').slice(1).join(' '); // Remove icon
+            const desc = card.querySelector('.doc-description').textContent;
+            const visibility = card.getAttribute('data-visibility');
+            const statusBadge = card.querySelector('.status-badge');
+            const status = statusBadge.classList.contains('status-active') ? 'active' : 'draft';
+            
+            // Trouver le type de document basé sur l'icône
+            const icon = card.querySelector('h2').textContent.split(' ')[0];
+            const typeMap = {
+                '📖': 'manuel',
+                '📋': 'procedure',
+                '📄': 'directive',
+                '📚': 'guide',
+                '📝': 'memento'
+            };
+            const type = typeMap[icon] || 'manuel';
+            
+            // Remplir le formulaire
+            document.getElementById('docType').value = type;
+            document.getElementById('docTitle').value = title;
+            document.getElementById('docDesc').value = desc === 'Aucune description disponible.' ? '' : desc;
+            document.getElementById('docVisibility').value = visibility;
+            document.getElementById('docStatus').value = status;
+            document.getElementById('editDocId').value = docId;
+            
+            // Changer le titre du modal
+            document.getElementById('modalTitle').textContent = '✏️ Modifier le Document';
+            document.getElementById('submitBtn').textContent = 'Enregistrer les modifications';
+            
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function openDoc(docId) {
+            if (documents[docId] && documents[docId].link !== '#') {
+                window.open(documents[docId].link, '_blank');
+            } else {
+                alert('Document disponible. Ajoutez un lien Google Docs dans les paramètres.');
+            }
+        }
+
+        function downloadDoc(docId) {
+            alert('Fonctionnalité de téléchargement : Copiez le contenu du document depuis l\'artefact précédent et collez-le dans Google Docs.');
+        }
+
+        document.getElementById('docForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const editDocId = document.getElementById('editDocId').value;
+            const type = document.getElementById('docType').value;
+            const title = document.getElementById('docTitle').value;
+            const desc = document.getElementById('docDesc').value;
+            const link = document.getElementById('docLink').value;
+            const status = document.getElementById('docStatus').value;
+            const visibility = document.getElementById('docVisibility').value;
+
+            const icons = {
+                'manuel': '📖',
+                'procedure': '📋',
+                'directive': '📄',
+                'guide': '📚',
+                'memento': '📝'
+            };
+
+            if (editDocId) {
+                // Mode modification
+                updateDocumentCard(editDocId, icons[type], title, desc, link, status, visibility);
+            } else {
+                // Mode création
+                addDocumentCard(icons[type], title, desc, link, status, visibility);
+            }
+            
+            closeModal();
+        });
+
+        function updateDocumentCard(docId, icon, title, desc, link, status, visibility) {
+            const card = document.getElementById(docId);
+            
+            const statusClass = status === 'active' ? 'status-active' : 'status-draft';
+            const statusText = status === 'active' ? 'Actif' : 'Brouillon';
+            
+            // Mettre à jour la visibilité
+            card.setAttribute('data-visibility', visibility);
+            if (visibility === 'private') {
+                card.classList.add('editor-only');
+            } else {
+                card.classList.remove('editor-only');
+            }
+            
+            const visibilityIcon = visibility === 'public' ? '🌍' : '🔒';
+            const visibilityClass = visibility === 'public' ? 'public' : 'private';
+            const visibilityTitle = visibility === 'public' 
+                ? 'Public - Cliquer pour rendre privé (éditeurs uniquement)' 
+                : 'Privé - Cliquer pour rendre public';
+            
+            card.innerHTML = `
+                <div class="visibility-toggle ${visibilityClass}" onclick="toggleDocVisibility('${docId}')" title="${visibilityTitle}">
+                    ${visibilityIcon}
+                </div>
+                <div class="doc-header">
+                    <h2>${icon} ${title}</h2>
+                </div>
+                <div class="doc-body">
+                    <p class="doc-description">${desc || 'Aucune description disponible.'}</p>
+                    <div class="doc-meta">
+                        <div class="doc-meta-item">
+                            <span class="doc-meta-label">Date</span>
+                            <span class="doc-meta-value">${new Date().toLocaleDateString('fr-FR', {day: '2-digit', month: 'short', year: 'numeric'})}</span>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="doc-meta-label">Statut</span>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="btn btn-primary" onclick="window.open('${link || '#'}', '_blank')">Ouvrir</button>
+                        <button class="btn btn-secondary edit-btn" onclick="editDocument('${docId}')" style="display: none;">✏️ Modifier</button>
+                        <button class="btn btn-secondary delete-btn" onclick="deleteDocument('${docId}')" style="display: none; background: #e74c3c;">🗑️ Supprimer</button>
+                    </div>
+                </div>
+            `;
+            
+            updateDocumentsVisibility();
+            updateEditButtons();
+        }
+
+        function addDocumentCard(icon, title, desc, link, status = 'draft', visibility = 'public') {
+            const grid = document.getElementById('documentsGrid');
+            const addButton = grid.querySelector('.add-doc-card');
+            
+            const statusClass = status === 'active' ? 'status-active' : 'status-draft';
+            const statusText = status === 'active' ? 'Actif' : 'Brouillon';
+            
+            const docId = 'doc-' + Date.now();
+            
+            const card = document.createElement('div');
+            card.className = 'doc-card';
+            card.id = docId;
+            card.setAttribute('data-visibility', visibility);
+            
+            if (visibility === 'private') {
+                card.classList.add('editor-only');
+            }
+            
+            const visibilityIcon = visibility === 'public' ? '🌍' : '🔒';
+            const visibilityClass = visibility === 'public' ? 'public' : 'private';
+            const visibilityTitle = visibility === 'public' 
+                ? 'Public - Cliquer pour rendre privé (éditeurs uniquement)' 
+                : 'Privé - Cliquer pour rendre public';
+            
+            card.innerHTML = `
+                <div class="visibility-toggle ${visibilityClass}" onclick="toggleDocVisibility('${docId}')" title="${visibilityTitle}">
+                    ${visibilityIcon}
+                </div>
+                <div class="doc-header">
+                    <h2>${icon} ${title}</h2>
+                </div>
+                <div class="doc-body">
+                    <p class="doc-description">${desc || 'Aucune description disponible.'}</p>
+                    <div class="doc-meta">
+                        <div class="doc-meta-item">
+                            <span class="doc-meta-label">Date</span>
+                            <span class="doc-meta-value">${new Date().toLocaleDateString('fr-FR', {day: '2-digit', month: 'short', year: 'numeric'})}</span>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="doc-meta-label">Statut</span>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="btn btn-primary" onclick="window.open('${link || '#'}', '_blank')">Ouvrir</button>
+                        <button class="btn btn-secondary edit-btn" onclick="editDocument('${docId}')" style="display: none;">✏️ Modifier</button>
+                    </div>
+                </div>
+            `;
+            
+            grid.insertBefore(card, addButton);
+            updateDocumentsVisibility();
+            updateEditButtons();
+        }
+
+        function updateEditButtons() {
+            const editButtons = document.querySelectorAll('.edit-btn');
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            
+            editButtons.forEach(btn => {
+                if (currentMode === 'editor') {
+                    btn.style.display = '';
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+            
+            deleteButtons.forEach(btn => {
+                if (currentMode === 'editor') {
+                    btn.style.display = '';
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+        }
+
+        function deleteDocument(docId) {
+            if (currentMode !== 'editor') {
+                alert('⚠️ Vous devez être en mode édition pour supprimer un document.');
+                return;
+            }
+            
+            const card = document.getElementById(docId);
+            const title = card.querySelector('h2').textContent;
+            
+            if (confirm(`⚠️ ATTENTION ⚠️\n\nÊtes-vous sûr de vouloir supprimer ce document ?\n\n"${title}"\n\nCette action est irréversible !`)) {
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    card.remove();
+                }, 300);
+            }
+        }
+
+        function toggleDocVisibility(docId) {
+            if (currentMode !== 'editor') {
+                alert('⚠️ Vous devez être en mode édition pour modifier la visibilité.');
+                return;
+            }
+            
+            const card = document.getElementById(docId);
+            const toggleBtn = card.querySelector('.visibility-toggle');
+            const currentVisibility = card.getAttribute('data-visibility');
+            
+            if (currentVisibility === 'public') {
+                card.setAttribute('data-visibility', 'private');
+                card.classList.add('editor-only');
+                toggleBtn.classList.remove('public');
+                toggleBtn.classList.add('private');
+                toggleBtn.innerHTML = '🔒';
+                toggleBtn.title = 'Privé - Cliquer pour rendre public';
+            } else {
+                card.setAttribute('data-visibility', 'public');
+                card.classList.remove('editor-only');
+                toggleBtn.classList.remove('private');
+                toggleBtn.classList.add('public');
+                toggleBtn.innerHTML = '🌍';
+                toggleBtn.title = 'Public - Cliquer pour rendre privé';
+            }
+            
+            updateDocumentsVisibility();
+        }
+
+        function updateDocumentsVisibility() {
+            const allDocs = document.querySelectorAll('.doc-card:not(.add-doc-card)');
+            
+            allDocs.forEach(doc => {
+                const visibility = doc.getAttribute('data-visibility');
+                
+                if (currentMode === 'reader' && visibility === 'private') {
+                    doc.style.display = 'none';
+                } else {
+                    doc.style.display = '';
+                }
+            });
+        }
+
+        // Fermer modal en cliquant à l'extérieur
+        document.getElementById('addModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
